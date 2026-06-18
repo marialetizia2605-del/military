@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MISSION OS // GAETANO</title>
+<link href="https://api.fontshare.com/v2/css?f[]=jet-brains-mono@400,700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green: #22c55e; --green-dim: #16a34a; --green-glow: rgba(34,197,94,0.25);
+  --blue: #38bdf8; --red: #f87171; --amber: #fbbf24;
+  --bg: #050709; --surface: #0a0d12; --surface2: #0f1520; --surface3: #141c2a;
+  --border: rgba(34,197,94,0.18); --text: #d1fae5; --text-muted: #6b7280;
+  --font: 'JetBrains Mono', 'Consolas', monospace;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg); color: var(--text); font-family: var(--font);
+  font-size: 13px; line-height: 1.6; overflow-x: hidden; min-height: 100dvh;
+}
+body::before {
+  content: ""; position: fixed; inset: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.08) 2px, rgba(0,0,0,0.08) 4px);
+  pointer-events: none; z-index: 9999;
+}
+.screen { display: none; width: 100%; min-height: 100dvh; }
+
+/* LOGIN */
+#login {
+  display: flex; justify-content: center; align-items: center;
+  background: radial-gradient(ellipse at 50% 40%, #0c1a2e 0%, #000 70%);
+  position: relative; overflow: hidden;
+}
+#login::after {
+  content: ""; position: absolute; width: 600px; height: 600px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(34,197,94,0.06) 0%, transparent 70%);
+  top: 50%; left: 50%; transform: translate(-50%, -50%);
+  animation: pulse-glow 3s ease-in-out infinite; pointer-events: none;
+}
+@keyframes pulse-glow {
+  0%,100%{opacity:0.5;transform:translate(-50%,-50%) scale(1)}
+  50%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}
+}
+.login-box {
+  background: var(--surface2); border: 1px solid var(--border);
+  padding: 2rem; width: min(360px, 90vw); position: relative; z-index: 1;
+  box-shadow: 0 0 40px rgba(34,197,94,0.08), 0 0 80px rgba(34,197,94,0.04);
+}
+.login-box::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--green), transparent);
+}
+.login-logo { text-align: center; margin-bottom: 1.5rem; }
+.login-logo svg { display: inline-block; }
+.login-logo p { color: var(--text-muted); font-size: 10px; letter-spacing: 0.2em; margin-top: 0.5rem; text-transform: uppercase; }
+.login-title { color: var(--green); text-align: center; font-size: 18px; letter-spacing: 0.15em; margin-bottom: 1.5rem; text-transform: uppercase; }
+.login-title span { animation: blink 1.2s step-end infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+.field-label { display: block; color: var(--text-muted); font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 0.25rem; }
+input[type="text"], input[type="password"] {
+  width: 100%; background: var(--surface); border: 1px solid rgba(34,197,94,0.2);
+  color: var(--green); font-family: var(--font); font-size: 13px;
+  padding: 0.75rem 1rem; margin-bottom: 1rem; outline: none;
+  caret-color: var(--green); transition: border-color 0.2s, box-shadow 0.2s;
+}
+input:focus { border-color: var(--green); box-shadow: 0 0 12px rgba(34,197,94,0.15); }
+input::placeholder { color: rgba(34,197,94,0.3); }
+.btn-primary {
+  display: block; width: 100%; background: var(--green); color: #000;
+  border: none; font-family: var(--font); font-size: 12px; font-weight: 700;
+  letter-spacing: 0.15em; text-transform: uppercase; padding: 0.75rem 1rem;
+  cursor: pointer; transition: background 0.2s, box-shadow 0.2s, transform 0.1s; margin-top: 0.5rem;
+}
+.btn-primary:hover { background: #4ade80; box-shadow: 0 0 20px rgba(34,197,94,0.4); }
+.btn-primary:active { transform: scale(0.98); }
+.login-error {
+  color: var(--red); font-size: 11px; text-align: center; margin-top: 0.75rem;
+  min-height: 16px; letter-spacing: 0.1em; animation: shake 0.4s ease;
+}
+@keyframes shake {
+  0%,100%{transform:translateX(0)} 20%{transform:translateX(-6px)}
+  40%{transform:translateX(6px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(4px)}
+}
+.login-error.hidden { visibility: hidden; }
+.hint { color: rgba(34,197,94,0.3); font-size: 10px; text-align: center; margin-top: 1rem; }
+#attempt-counter { color: var(--amber); font-size: 10px; text-align:center; margin-top:0.5rem; min-height:14px; }
+
+/* BOOT */
+#boot { background: #000; color: var(--green); padding: 2rem; }
+.boot-header {
+  font-size: 11px; color: var(--text-muted); letter-spacing: 0.1em;
+  border-bottom: 1px solid var(--border); padding-bottom: 1rem; margin-bottom: 1.5rem;
+}
+#bootText { font-size: 13px; line-height: 1.8; white-space: pre-wrap; }
+.boot-progress-wrap { margin-top: 2rem; }
+.boot-progress-label { font-size: 10px; color: var(--text-muted); letter-spacing: 0.12em; margin-bottom: 0.5rem; }
+.boot-progress-bar { height: 3px; background: rgba(34,197,94,0.15); position: relative; overflow: hidden; }
+.boot-progress-fill { height: 100%; background: var(--green); width: 0%; transition: width 0.3s ease; box-shadow: 0 0 8px var(--green); }
+
+/* DASHBOARD */
+#dash { background: var(--bg); }
+.topbar {
+  background: var(--surface2); border-bottom: 1px solid var(--border);
+  padding: 0.75rem 1.5rem; display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 100; font-size: 11px; letter-spacing: 0.1em;
+}
+.topbar-left { display: flex; align-items: center; gap: 1rem; }
+.topbar-logo { color: var(--green); font-weight: 700; font-size: 14px; }
+.topbar-divider { color: var(--border); }
+.topbar-title { color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.15em; }
+.topbar-right { display: flex; align-items: center; gap: 1.5rem; }
+.status-dot {
+  display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--green); box-shadow: 0 0 6px var(--green);
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+@keyframes pulse-dot { 0%,100%{opacity:1;box-shadow:0 0 6px var(--green)} 50%{opacity:0.5;box-shadow:0 0 2px var(--green)} }
+.topbar-clock { color: var(--text-muted); }
+.main-container {
+  max-width: 1100px; margin: 0 auto; padding: 1.5rem;
+  display: grid; grid-template-columns: 2fr 1fr; gap: 1rem;
+}
+@media (max-width: 768px) { .main-container { grid-template-columns: 1fr; padding: 1rem; } }
+.card {
+  background: var(--surface2); border: 1px solid var(--border); padding: 1.5rem;
+  margin-bottom: 1rem; position: relative; overflow: hidden;
+  transition: border-color 0.2s; opacity: 0; transform: translateY(12px);
+}
+.card.visible { opacity: 1; transform: translateY(0); transition: opacity 0.5s ease, transform 0.5s ease; }
+.card:hover { border-color: rgba(34,197,94,0.3); }
+.card::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(34,197,94,0.4), transparent);
+  opacity: 0; transition: opacity 0.3s;
+}
+.card:hover::before { opacity: 1; }
+.card-title {
+  font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--text-muted); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;
+}
+.card-title::before {
+  content: ""; display: inline-block; width: 6px; height: 6px;
+  background: var(--green); clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+}
+
+/* MISSION */
+.mission-header { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:1rem; flex-wrap:wrap; gap:0.5rem; }
+.mission-name { font-size: 20px; color: var(--green); font-weight: 700; letter-spacing: 0.05em; }
+.badge-complete {
+  background: rgba(34,197,94,0.12); border: 1px solid rgba(34,197,94,0.3);
+  color: var(--green); font-size: 10px; letter-spacing: 0.15em;
+  padding: 3px 10px; text-transform: uppercase; animation: badge-pulse 2.5s ease-in-out infinite;
+}
+@keyframes badge-pulse { 0%,100%{opacity:1} 50%{opacity:0.7} }
+.mission-row { display:flex; gap:0.5rem; margin-bottom:0.5rem; font-size:12px; }
+.mission-key { color: var(--text-muted); min-width: 140px; }
+.mission-val { color: var(--text); }
+.mission-val.green { color: var(--green); }
+
+/* PROGRESS */
+.progress-item { margin-bottom: 1rem; }
+.progress-label { display:flex; justify-content:space-between; font-size:11px; margin-bottom:4px; }
+.progress-label span:first-child { color: var(--text-muted); }
+.progress-label span:last-child { color: var(--green); }
+.progress-track { height: 4px; background: rgba(34,197,94,0.1); }
+.progress-fill {
+  height: 100%; background: var(--green); width: 0;
+  transition: width 1.5s cubic-bezier(0.16, 1, 0.3, 1); box-shadow: 0 0 6px rgba(34,197,94,0.4);
+}
+
+/* TERMINAL */
+.terminal-card { background: #000; border: 1px solid rgba(34,197,94,0.2); padding: 1rem; font-size:12px; line-height:1.8; color:var(--green); }
+.terminal-card::before { content: "● ● ●"; display:block; color:var(--text-muted); font-size:10px; letter-spacing:4px; margin-bottom:0.75rem; }
+.term-green { color: var(--green); }
+.term-blue { color: var(--blue); }
+.term-muted { color: var(--text-muted); }
+.term-amber { color: var(--amber); }
+
+/* MESSAGE */
+.message-text { font-size:13px; line-height:1.9; color:#a7f3d0; }
+.message-text p { margin-bottom:1rem; }
+.message-sig { border-top:1px solid var(--border); padding-top:0.75rem; color:var(--text-muted); font-size:11px; letter-spacing:0.1em; }
+.secret-trigger {
+  background: none; border: 1px dashed rgba(34,197,94,0.2); color: var(--text-muted);
+  font-family: var(--font); font-size:10px; letter-spacing:0.12em; padding:0.5rem 0.75rem;
+  cursor:pointer; width:100%; text-transform:uppercase; transition:all 0.2s; margin-top:0.75rem;
+}
+.secret-trigger:hover { border-color:var(--green); color:var(--green); box-shadow:0 0 10px rgba(34,197,94,0.1); }
+.secret-panel {
+  display:none; background:var(--surface); border:1px solid rgba(34,197,94,0.3);
+  padding:1rem; margin-top:0.75rem; font-size:12px; line-height:1.9; color:#a7f3d0;
+  animation: slideDown 0.3s ease;
+}
+@keyframes slideDown { from{opacity:0;transform:translateY(-8px)} to{opacity:1;transform:translateY(0)} }
+
+/* COUNTDOWN */
+.countdown-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:0.5rem; margin:0.75rem 0; }
+.count-block { background:var(--surface); border:1px solid var(--border); text-align:center; padding:0.75rem; }
+.count-num { font-size:24px; font-weight:700; color:var(--green); display:block; line-height:1; text-shadow:0 0 10px rgba(34,197,94,0.4); }
+.count-label { font-size:9px; color:var(--text-muted); letter-spacing:0.1em; text-transform:uppercase; margin-top:4px; display:block; }
+
+/* GALLERY */
+.photo-gallery { display:grid; grid-template-columns:repeat(3,1fr); gap:0.5rem; margin-top:0.75rem; }
+.photo-slot {
+  aspect-ratio:1; background:var(--surface); border:1px solid var(--border);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  font-size:10px; color:var(--text-muted); cursor:pointer;
+  transition:border-color 0.2s, background 0.2s; position:relative; overflow:hidden;
+  text-align:center; padding:0.5rem; gap:4px;
+}
+.photo-slot:hover { border-color:rgba(34,197,94,0.4); background:var(--surface3); }
+.photo-slot input[type="file"] { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%; margin:0; padding:0; border:none; }
+.photo-slot img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
+.photo-slot.has-photo img { display:block; }
+.photo-slot.has-photo .placeholder { display:none; }
+
+/* RADAR */
+#radar { display:block; margin:0 auto; }
+.radar-stats { display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; margin-top:1rem; }
+.radar-stat { background:var(--surface); border:1px solid var(--border); padding:0.5rem 0.75rem; font-size:10px; }
+.radar-stat-label { color:var(--text-muted); margin-bottom:2px; letter-spacing:0.1em; }
+.radar-stat-val { color:var(--green); font-weight:700; font-size:13px; }
+
+/* AI CORE */
+.ai-line { display:flex; gap:0.5rem; font-size:12px; margin-bottom:0.5rem; }
+.ai-prefix { color:var(--text-muted); }
+.ai-val { color:var(--green); }
+.ai-val.blink { animation:blink 1.5s step-end infinite; }
+.ai-val.blue { color:var(--blue); }
+
+/* CONFETTI */
+#confetti-canvas { position:fixed; inset:0; pointer-events:none; z-index:9998; display:none; }
+
+/* LOGOUT BTN */
+.logout-btn {
+  display:block; width:100%; background:none; border:1px solid rgba(247,129,113,0.3);
+  color:var(--red); font-family:var(--font); font-size:11px; letter-spacing:0.15em;
+  text-transform:uppercase; padding:0.75rem; cursor:pointer; transition:all 0.2s; margin-top:1rem;
+}
+.logout-btn:hover { background:rgba(247,129,113,0.08); border-color:var(--red); }
+
+/* LOGOUT SCREEN */
+#logout-screen { display:flex; flex-direction:column; align-items:center; justify-content:center; background:#000; min-height:100dvh; gap:1rem; }
+.logout-ascii { color:var(--green); font-size:clamp(7px,1.5vw,13px); text-align:center; white-space:pre; line-height:1.3; text-shadow:0 0 20px rgba(34,197,94,0.5); }
+.logout-motto { color:var(--green); font-size:22px; letter-spacing:0.2em; text-transform:uppercase; text-align:center; }
+.logout-sub { color:var(--text-muted); font-size:11px; letter-spacing:0.15em; }
+</style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+
+<!-- LOGIN -->
+<div id="login" class="screen" style="display:flex;">
+  <div class="login-box">
+    <div class="login-logo">
+      <svg width="48" height="48" viewBox="0 0 48 48" fill="none">
+        <rect x="1" y="1" width="46" height="46" stroke="#22c55e" stroke-width="1.5"/>
+        <rect x="8" y="8" width="32" height="32" stroke="#22c55e" stroke-width="0.8" stroke-dasharray="3 2"/>
+        <path d="M24 10 L38 18 L38 30 L24 38 L10 30 L10 18 Z" stroke="#22c55e" stroke-width="1.2" fill="rgba(34,197,94,0.06)"/>
+        <circle cx="24" cy="24" r="4" fill="#22c55e"/>
+        <line x1="24" y1="10" x2="24" y2="18" stroke="#22c55e" stroke-width="0.8"/>
+        <line x1="24" y1="30" x2="24" y2="38" stroke="#22c55e" stroke-width="0.8"/>
+        <line x1="10" y1="18" x2="17" y2="21" stroke="#22c55e" stroke-width="0.8"/>
+        <line x1="31" y1="27" x2="38" y2="30" stroke="#22c55e" stroke-width="0.8"/>
+      </svg>
+      <p>SISTEMA OPERATIVO MILITARE // v4.2.1</p>
+    </div>
+    <h2 class="login-title">SECURE LOGIN<span>_</span></h2>
+    <label class="field-label" for="user">Operator ID</label>
+    <input id="user" type="text" placeholder="inserisci nome operatore" autocomplete="off"
+  onkeydown="sfxKeyPress();if(event.key==='Enter')document.getElementById('pass').focus()">
+<input id="pass" type="password" placeholder="••••••••"
+  onkeydown="sfxKeyPress();if(event.key==='Enter')login()">
+<button class="btn-primary" onclick="login()" onmousedown="sfxClick()">[ ENTER SYSTEM ]</button>
+    <div id="login-error" class="login-error hidden">⚠ ACCESSO NEGATO — CREDENZIALI ERRATE</div>
+    <div id="attempt-counter"></div>
+    <p class="hint">SISTEMA CLASSIFICATO // SOLO PERSONALE AUTORIZZATO</p>
+  </div>
+</div>
+
+<!-- BOOT -->
+<div id="boot" class="screen">
+  <div class="boot-header">ESERCITO ITALIANO // SISTEMA DI ACCESSO OPERATORE // BUILD 2026.06.19</div>
+  <pre id="bootText"></pre>
+  <div class="boot-progress-wrap">
+    <div class="boot-progress-label">CARICAMENTO SISTEMA...</div>
+    <div class="boot-progress-bar"><div class="boot-progress-fill" id="bootProgress"></div></div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dash" class="screen">
+  <div class="topbar">
+    <div class="topbar-left">
+      <span class="topbar-logo">◈ MISSION OS</span>
+      <span class="topbar-divider">//</span>
+      <span class="topbar-title">CASERMA PEROTTI // ROMA</span>
+    </div>
+    <div class="topbar-right">
+      <span><span class="status-dot"></span> OPERATORE: GAETANO</span>
+      <span class="topbar-clock" id="topbar-clock">--:--:--</span>
+    </div>
+  </div>
+
+  <div class="main-container">
+    <!-- LEFT -->
+    <div>
+      <div class="card">
+        <div class="card-title">Mission Report</div>
+        <div class="mission-header">
+          <div class="mission-name">CONSEGNA DEL BASCO</div>
+          <div class="badge-complete">STATUS: COMPLETATA ✓</div>
+        </div>
+        <div class="mission-row"><span class="mission-key">Operazione:</span><span class="mission-val">VFI — Volontario in Ferma Iniziale</span></div>
+        <div class="mission-row"><span class="mission-key">Qualifica:</span><span class="mission-val">Operatore Informatico — Esercito Italiano</span></div>
+        <div class="mission-row"><span class="mission-key">Ubicazione:</span><span class="mission-val">Roma — Caserma Giuseppe Perotti</span></div>
+        <div class="mission-row"><span class="mission-key">Data ufficiale:</span><span class="mission-val green">19 / 06 / 2026</span></div>
+        <div class="mission-row"><span class="mission-key">Classificazione:</span><span class="mission-val" style="color:var(--amber);">RISERVATO // CUORE ♡</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Performance Index</div>
+        <div class="progress-item">
+          <div class="progress-label"><span>Disciplina Militare</span><span id="p1-val">0%</span></div>
+          <div class="progress-track"><div class="progress-fill" id="p1" data-target="97"></div></div>
+        </div>
+        <div class="progress-item">
+          <div class="progress-label"><span>Addestramento Fisico</span><span id="p2-val">0%</span></div>
+          <div class="progress-track"><div class="progress-fill" id="p2" data-target="91"></div></div>
+        </div>
+        <div class="progress-item">
+          <div class="progress-label"><span>Competenze IT</span><span id="p3-val">0%</span></div>
+          <div class="progress-track"><div class="progress-fill" id="p3" data-target="94"></div></div>
+        </div>
+        <div class="progress-item">
+          <div class="progress-label"><span>Resilienza Operativa</span><span id="p4-val">0%</span></div>
+          <div class="progress-track"><div class="progress-fill" id="p4" data-target="99"></div></div>
+        </div>
+        <div class="progress-item">
+          <div class="progress-label"><span>Orgoglio Guadagnato</span><span id="p5-val">0%</span></div>
+          <div class="progress-track"><div class="progress-fill" id="p5" data-target="100" style="background:var(--amber);box-shadow:0 0 6px rgba(251,191,36,0.4)"></div></div>
+        </div>
+      </div>
+
+      <div class="card terminal-card" id="terminal-card">
+        <div class="card-title" style="margin-top:0.5rem;">System Log // Live Feed</div>
+        <div id="terminal-lines"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Archivio Fotografico // Classificato</div>
+        <p style="font-size:11px;color:var(--text-muted);margin-bottom:0.75rem;">-</p>
+        <div class="photo-gallery" id="photo-gallery"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Messaggio // Priorità Massima</div>
+        <div class="message-text">
+          <p>Ho monitorato ogni fase del tuo percorso.<br>Ogni alba, ogni sacrificio, ogni momento di stanchezza superato.</p>
+          <p>Questa missione non era solo un addestramento —<br>era la prova di chi sei davvero. E ne sei uscito più forte.</p>
+          <p>Non stai indossando solo un basco.<br>Stai indossando il risultato di tutto quello che hai dato.</p>
+          <p style="color:var(--amber);">Orgoglio: livello massimo registrato. ♾</p>
+        </div>
+        <div class="message-sig">TRASMESSO DA: SISTEMA ALFA // ENCRYPTED</div>
+        <button class="secret-trigger" onclick="toggleSecret()" onmousedown="sfxClick()">[ CLASSIFICATO — ACCESSO SPECIALE ]</button>
+        <div class="secret-panel" id="secret-panel">
+          <p>Sai quante volte avrei voluto essere lì con te?</p>
+          <p>Ogni volta che guardavo l'orologio e pensavo a cosa stavi facendo,
+          ogni messaggio che speravo arrivasse, ogni giorno che passava
+          e tu non mollavi… mi rendevi ogni volta più orgogliosa.</p>
+          <p style="color:var(--green);">Bentornato, operatore. Bentornato a casa. ♡</p>
+        </div>
+      </div>
+
+      <button class="logout-btn" onclick="doLogout()" onmousedown="sfxClick()">[ TERMINA SESSIONE // LOGOUT ]</button>
+    </div>
+
+    <!-- RIGHT -->
+    <div>
+      <div class="card">
+        <div class="card-title">Countdown // 19 GIU 2026</div>
+        <div class="countdown-grid">
+          <div class="count-block"><span class="count-num" id="cd-d">--</span><span class="count-label">Giorni</span></div>
+          <div class="count-block"><span class="count-num" id="cd-h">--</span><span class="count-label">Ore</span></div>
+          <div class="count-block"><span class="count-num" id="cd-m">--</span><span class="count-label">Min</span></div>
+          <div class="count-block"><span class="count-num" id="cd-s">--</span><span class="count-label">Sec</span></div>
+        </div>
+        <div id="cd-msg" style="font-size:11px;color:var(--text-muted);text-align:center;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Radar Sistema</div>
+        <canvas id="radar" width="220" height="220"></canvas>
+        <div class="radar-stats">
+          <div class="radar-stat"><div class="radar-stat-label">SEGNALE</div><div class="radar-stat-val">FORTE</div></div>
+          <div class="radar-stat"><div class="radar-stat-label">TARGET</div><div class="radar-stat-val">1</div></div>
+          <div class="radar-stat"><div class="radar-stat-label">ZONA</div><div class="radar-stat-val">ROMA</div></div>
+          <div class="radar-stat"><div class="radar-stat-label">STATUS</div><div class="radar-stat-val" style="color:var(--amber);">CUORE</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">AI Core // Analisi Operatore</div>
+        <div class="ai-line"><span class="ai-prefix">></span><span class="ai-val">analisi operatore...... OK</span></div>
+        <div class="ai-line"><span class="ai-prefix">></span><span class="ai-val">missione completata.... SI ✓</span></div>
+        <div class="ai-line"><span class="ai-prefix">></span><span class="ai-val blue">basco assegnato........ SI ✓</span></div>
+        <div class="ai-line"><span class="ai-prefix">></span><span class="ai-val">stato interno.......... POSITIVO</span></div>
+        <div class="ai-line"><span class="ai-prefix">></span><span class="ai-val" style="color:var(--amber);">livello orgoglio....... MAX ★</span></div>
+        <div class="ai-line" style="margin-top:0.5rem;"><span class="ai-prefix">></span><span class="ai-val blink">_</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Audit Log</div>
+        <div id="audit-log" style="font-size:11px;color:var(--text-muted);line-height:2;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LOGOUT SCREEN -->
+<div id="logout-screen" class="screen">
+  <div class="logout-ascii" id="logout-ascii"></div>
+  <div class="logout-motto">AD MAIORA SEMPER</div>
+  <div class="logout-sub">GAETANO // 19.06.2026</div>
+  <div class="logout-sub" style="margin-top:0.5rem;color:rgba(34,197,94,0.3);">SISTEMA IN STANDBY...</div>
+</div>
+
+<script>
+// ─── AUDIO ENGINE (Web Audio API — zero file esterni) ───
+let audioCtx = null;
+
+function getAudioCtx() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function playTone({ freq=440, type="sine", duration=0.1, vol=0.15, attack=0.005, decay=0.05 }) {
+  const ctx = getAudioCtx();
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.connect(gain); gain.connect(ctx.destination);
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, ctx.currentTime);
+  gain.gain.setValueAtTime(0, ctx.currentTime);
+  gain.gain.linearRampToValueAtTime(vol, ctx.currentTime + attack);
+  gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + attack + decay + duration);
+  osc.start(ctx.currentTime);
+  osc.stop(ctx.currentTime + attack + decay + duration + 0.05);
+}
+
+function playNoise({ duration=0.05, vol=0.08, freq=800, q=1 }) {
+  const ctx = getAudioCtx();
+  const buf = ctx.createBuffer(1, ctx.sampleRate * duration, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  const src = ctx.createBufferSource(); src.buffer = buf;
+  const filter = ctx.createBiquadFilter();
+  filter.type = "bandpass"; filter.frequency.value = freq; filter.Q.value = q;
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(vol, ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+  src.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+  src.start(); src.stop(ctx.currentTime + duration + 0.05);
+}
+
+// ── Effetti sonori ──
+function sfxClick() {
+  playTone({ freq:1200, type:"square", duration:0.01, vol:0.08, attack:0.001, decay:0.04 });
+  playNoise({ duration:0.03, vol:0.05, freq:3000, q:2 });
+}
+
+function sfxKeyPress() {
+  const freqs = [900,1000,1100,1200,950,1050];
+  playTone({ freq:freqs[Math.floor(Math.random()*freqs.length)], type:"square", duration:0.01, vol:0.04, attack:0.001, decay:0.025 });
+}
+
+function sfxAccessDenied() {
+  [440,370,310].forEach((freq,i) => {
+    setTimeout(() => playTone({ freq, type:"sawtooth", duration:0.12, vol:0.18, attack:0.005, decay:0.15 }), i*130);
+  });
+}
+
+function sfxAccessGranted() {
+  [523,659,784,1047].forEach((freq,i) => {
+    setTimeout(() => playTone({ freq, type:"sine", duration:0.15, vol:0.12, attack:0.01, decay:0.2 }), i*100);
+  });
+}
+
+function sfxBootLine() {
+  playNoise({ duration:0.04, vol:0.04, freq:1500, q:3 });
+  playTone({ freq:440+Math.random()*200, type:"square", duration:0.02, vol:0.04, attack:0.001, decay:0.03 });
+}
+
+function sfxBootComplete() {
+  [523,659,784,659,784,1047].forEach((freq,i) => {
+    setTimeout(() => playTone({ freq, type:"sine", duration:0.18, vol:0.14, attack:0.01, decay:0.22 }), i*90);
+  });
+  setTimeout(() => playTone({ freq:1047, type:"sine", duration:0.4, vol:0.18, attack:0.01, decay:0.5 }), 540);
+}
+
+function sfxRadarPing() {
+  playTone({ freq:1800, type:"sine", duration:0.05, vol:0.07, attack:0.005, decay:0.3 });
+  setTimeout(() => playTone({ freq:900, type:"sine", duration:0.03, vol:0.04, attack:0.001, decay:0.2 }), 80);
+}
+
+function sfxSecretUnlock() {
+  [300,400,500,650,800].forEach((freq,i) => {
+    setTimeout(() => playTone({ freq, type:"sine", duration:0.08, vol:0.1, attack:0.005, decay:0.15 }), i*80);
+  });
+}
+
+function sfxLogout() {
+  [800,600,400,250].forEach((freq,i) => {
+    setTimeout(() => playTone({ freq, type:"sawtooth", duration:0.1, vol:0.12, attack:0.005, decay:0.15 }), i*120);
+  });
+}
+
+function sfxConfetti() {
+  for (let i = 0; i < 8; i++) {
+    setTimeout(() => playTone({ freq:600+Math.random()*800, type:"sine", duration:0.05, vol:0.08, attack:0.001, decay:0.1 }), i*60);
+  }
+}
+
+function sfxProgressBar() {
+  playTone({ freq:660, type:"sine", duration:0.06, vol:0.07, attack:0.005, decay:0.1 });
+}
+
+function sfxTerminalLine() {
+  playNoise({ duration:0.025, vol:0.03, freq:2000, q:4 });
+}
+
+// ─── STATE ───
+let attempts = 0;
+const MAX_ATTEMPTS = 5;
+
+// ─── LOGIN ───
+function login() {
+  sfxClick();
+  const u = document.getElementById("user").value.trim().toLowerCase();
+  const p = document.getElementById("pass").value.trim();
+  const errEl = document.getElementById("login-error");
+  const cntEl = document.getElementById("attempt-counter");
+
+  if (u === "gaetano" && p === "19062026") {
+    errEl.classList.add("hidden");
+    sfxAccessGranted();
+    setTimeout(boot, 400);
+  } else {
+    attempts++;
+    sfxAccessDenied();
+    errEl.classList.remove("hidden");
+    errEl.style.animation = "none"; void errEl.offsetWidth; errEl.style.animation = "shake 0.4s ease";
+    const remaining = MAX_ATTEMPTS - attempts;
+    if (remaining > 0) {
+      cntEl.textContent = `⚠ TENTATIVI RIMASTI: ${remaining}/${MAX_ATTEMPTS}`;
+    } else {
+      cntEl.textContent = "🔒 ACCESSO BLOCCATO — CONTATTA IL COMANDO";
+      document.querySelector(".btn-primary").disabled = true;
+      document.querySelector(".btn-primary").style.opacity = "0.4";
+    }
+    document.getElementById("pass").value = "";
+  }
+}
+
+// ─── BOOT ───
+function boot() {
+  document.getElementById("login").style.display = "none";
+  document.getElementById("boot").style.display = "block";
+  const lines = [
+    "> [OK] inizializzazione sistema...",
+    "> [OK] kernel militare v4.2 caricato...",
+    "> [OK] verifica identità operatore...",
+    "> [OK] operatore GAETANO — autorizzato ✓",
+    "> [OK] caricamento dati missione BASCO...",
+    "> [OK] sincronizzazione: Roma / Perotti...",
+    "> [OK] decrittazione archivio personale...",
+    "> [OK] modulo AI CORE attivo...",
+    "> [OK] sistema radar operativo...",
+    "> [  ] accesso autorizzato... COMPLETATO ✓"
+  ];
+  let i = 0;
+  const el = document.getElementById("bootText");
+  const progress = document.getElementById("bootProgress");
+  const t = setInterval(() => {
+    if (i < lines.length) {
+      const isLast = i === lines.length - 1;
+      const color = isLast ? "color:#22c55e;font-weight:bold" : "";
+      el.innerHTML += `<span style="${color}">${lines[i]}</span>\n`;
+      sfxBootLine();
+      progress.style.width = ((i+1)/lines.length*100)+"%";
+      i++;
+    } else {
+      clearInterval(t);
+      sfxBootComplete();
+      setTimeout(initDash, 700);
+    }
+  }, 350);
+}
+
+// ─── INIT DASHBOARD ───
+function initDash() {
+  document.getElementById("boot").style.display = "none";
+  document.getElementById("dash").style.display = "block";
+  const cards = document.querySelectorAll("#dash .card");
+  cards.forEach((c,i) => setTimeout(() => c.classList.add("visible"), 100+i*80));
+  startClock(); startCountdown(); startProgressBars();
+  startRadar(); startTerminalFeed(); startAuditLog(); buildGallery(); launchConfetti();
+}
+
+// ─── CLOCK ───
+function startClock() {
+  function tick() {
+    const n = new Date();
+    document.getElementById("topbar-clock").textContent =
+      `${String(n.getHours()).padStart(2,"0")}:${String(n.getMinutes()).padStart(2,"0")}:${String(n.getSeconds()).padStart(2,"0")}`;
+  }
+  tick(); setInterval(tick, 1000);
+}
+
+// ─── COUNTDOWN ───
+function startCountdown() {
+  const target = new Date("2026-06-19T10:00:00");
+  function tick() {
+    const diff = target - new Date();
+    if (diff <= 0) {
+      ["cd-d","cd-h","cd-m","cd-s"].forEach(id => document.getElementById(id).textContent="00");
+      document.getElementById("cd-msg").innerHTML='<span style="color:#22c55e;font-weight:bold;">🎖 MISSIONE COMPLETATA — BUON COMPLEANNO!</span>';
+      return;
+    }
+    document.getElementById("cd-d").textContent = String(Math.floor(diff/86400000)).padStart(2,"0");
+    document.getElementById("cd-h").textContent = String(Math.floor((diff%86400000)/3600000)).padStart(2,"0");
+    document.getElementById("cd-m").textContent = String(Math.floor((diff%3600000)/60000)).padStart(2,"0");
+    document.getElementById("cd-s").textContent = String(Math.floor((diff%60000)/1000)).padStart(2,"0");
+    document.getElementById("cd-msg").textContent = "al giorno della consegna del basco";
+  }
+  tick(); setInterval(tick, 1000);
+}
+
+// ─── PROGRESS BARS ───
+function startProgressBars() {
+  [["p1","p1-val"],["p2","p2-val"],["p3","p3-val"],["p4","p4-val"],["p5","p5-val"]].forEach(([bar,val],idx) => {
+    setTimeout(() => {
+      const el = document.getElementById(bar);
+      const target = parseInt(el.dataset.target);
+      el.style.width = target+"%";
+      let cur = 0;
+      const t = setInterval(() => {
+        if (cur >= target) { clearInterval(t); sfxProgressBar(); return; }
+        cur = Math.min(cur+2, target);
+        document.getElementById(val).textContent = cur+"%";
+      }, 20);
+    }, 600+idx*200);
+  });
+}
+
+// ─── RADAR ───
+function startRadar() {
+  const canvas = document.getElementById("radar");
+  const ctx = canvas.getContext("2d");
+  const cx=110, cy=110, r=90;
+  let angle=0;
+  const blips=[{a:0.8,d:0.6,age:0},{a:2.2,d:0.75,age:10},{a:4.5,d:0.45,age:5}];
+  function draw() {
+    ctx.clearRect(0,0,220,220);
+    ctx.fillStyle="#000"; ctx.fillRect(0,0,220,220);
+    [0.25,0.5,0.75,1].forEach(f=>{
+      ctx.beginPath(); ctx.arc(cx,cy,r*f,0,Math.PI*2);
+      ctx.strokeStyle="rgba(34,197,94,0.15)"; ctx.lineWidth=1; ctx.stroke();
+    });
+    ctx.strokeStyle="rgba(34,197,94,0.08)"; ctx.lineWidth=0.5;
+    [0,1,2,3,4,5,6,7].forEach(i=>{
+      const a=i*Math.PI/4;
+      ctx.beginPath(); ctx.moveTo(cx,cy);
+      ctx.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r); ctx.stroke();
+    });
+    for(let i=0;i<60;i++){
+      const a0=angle-(i*Math.PI/180);
+      ctx.beginPath(); ctx.moveTo(cx,cy);
+      ctx.arc(cx,cy,r,a0,a0+Math.PI/180); ctx.closePath();
+      ctx.fillStyle=`rgba(34,197,94,${(60-i)/60*0.3})`; ctx.fill();
+    }
+    ctx.beginPath(); ctx.moveTo(cx,cy);
+    ctx.lineTo(cx+Math.cos(angle)*r,cy+Math.sin(angle)*r);
+    ctx.strokeStyle="rgba(34,197,94,0.9)"; ctx.lineWidth=1.5; ctx.stroke();
+    blips.forEach(b=>{
+      const ad=((b.a-angle)%(Math.PI*2)+Math.PI*2)%(Math.PI*2);
+      if(ad<0.3){ if(b.age>5) sfxRadarPing(); b.age=0; }
+      const alpha=Math.max(0,0.9-Math.min(b.age/80,1));
+      if(alpha>0){
+        const bx=cx+Math.cos(b.a)*r*b.d, by=cy+Math.sin(b.a)*r*b.d;
+        ctx.beginPath(); ctx.arc(bx,by,3,0,Math.PI*2);
+        ctx.fillStyle=`rgba(34,197,94,${alpha})`; ctx.fill();
+        ctx.beginPath(); ctx.arc(bx,by,6,0,Math.PI*2);
+        ctx.strokeStyle=`rgba(34,197,94,${alpha*0.5})`; ctx.lineWidth=1; ctx.stroke();
+      }
+      b.age++;
+    });
+    ctx.beginPath(); ctx.arc(cx,cy,3,0,Math.PI*2); ctx.fillStyle="#22c55e"; ctx.fill();
+    angle+=0.025; requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+// ─── TERMINAL FEED ───
+function startTerminalFeed() {
+  const messages = [
+    {text:"> sistema attivo // operatore: GAETANO",cls:"term-green"},
+    {text:"> caricamento timeline: RAV — COMPLETATO",cls:"term-green"},
+    {text:"> modulo: arma trasmissioni // ATTIVO",cls:"term-blue"},
+    {text:"> sincronizzazione cuore: IN CORSO...",cls:"term-muted"},
+    {text:"> primary_objective: VITA INSIEME ♾",cls:"term-amber"},
+    {text:"> supporto continuo: ATTIVO",cls:"term-green"},
+    {text:"> stabilità emotiva: STABILE",cls:"term-green"},
+    {text:"> pianificazione futura: IN CORSO",cls:"term-blue"},
+    {text:"> alert: LIVELLO ORGOGLIO MASSIMO RAGGIUNTO",cls:"term-amber"},
+    {text:"> status: OPERATIVO ✓",cls:"term-green"},
+  ];
+  const container = document.getElementById("terminal-lines");
+  let idx=0;
+  function addLine(){
+    if(idx>=messages.length){
+      idx=0; setTimeout(()=>{container.innerHTML="";addLine();},3000); return;
+    }
+    const line=document.createElement("div");
+    line.className=messages[idx].cls; line.textContent=messages[idx].text;
+    container.appendChild(line);
+    sfxTerminalLine();
+    idx++; setTimeout(addLine,800);
+  }
+  setTimeout(addLine,500);
+}
+
+// ─── AUDIT LOG ───
+function startAuditLog(){
+  const events=[
+    "LOGIN: operatore GAETANO — OK","ACCESSO: archivio missione",
+    "DECRYPT: messaggi personali","LOAD: radar sistema",
+    "SYNC: AI core — stabile","FLAG: evento speciale 19/06","LOG: sessione aperta",
+  ];
+  const container=document.getElementById("audit-log");
+  events.forEach((e,i)=>{
+    setTimeout(()=>{
+      const n=new Date();
+      const ts=`${String(n.getHours()).padStart(2,"0")}:${String(n.getMinutes()).padStart(2,"0")}:${String((n.getSeconds()+i)%60).padStart(2,"0")}`;
+      const line=document.createElement("div");
+      line.textContent=`[${ts}] ${e}`; container.appendChild(line);
+    },i*600);
+  });
+}
+
+// ─── GALLERY ───
+function buildGallery(){
+  const gallery = document.getElementById("photo-gallery");
+  gallery.innerHTML = "";
+  ["1","2","3","4","5","6"].forEach((name, i) => {
+    const slot = document.createElement("div");
+    slot.className = "photo-slot has-photo";
+    slot.innerHTML = `<img src="./${name}.jpg" alt="Foto ${i+1}">`;
+    gallery.appendChild(slot);
+  });
+}
+
+function loadPhoto(input,idx){
+  if(!input.files||!input.files[0])return;
+  const reader=new FileReader();
+  reader.onload=(e)=>{
+    document.getElementById(`img-${idx}`).src=e.target.result;
+    document.getElementById(`slot-${idx}`).classList.add("has-photo");
+    sfxAccessGranted();
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+
+// ─── SECRET PANEL ───
+function toggleSecret(){
+  const panel=document.getElementById("secret-panel");
+  const btn=document.querySelector(".secret-trigger");
+  if(panel.style.display==="block"){
+    panel.style.display="none"; btn.textContent="[ CLASSIFICATO — ACCESSO SPECIALE ]";
+  } else {
+    panel.style.display="block";
+    sfxSecretUnlock();
+    btn.textContent="[ CHIUDI ACCESSO SPECIALE ]";
+  }
+}
+
+// ─── CONFETTI ───
+function launchConfetti(){
+  sfxConfetti();
+  const canvas=document.getElementById("confetti-canvas");
+  canvas.style.display="block";
+  const ctx=canvas.getContext("2d");
+  canvas.width=window.innerWidth; canvas.height=window.innerHeight;
+  const colors=["#22c55e","#4ade80","#fbbf24","#38bdf8","#a3e635","#ffffff"];
+  const particles=Array.from({length:120},()=>({
+    x:Math.random()*canvas.width, y:Math.random()*canvas.height-canvas.height,
+    size:Math.random()*5+3, color:colors[Math.floor(Math.random()*colors.length)],
+    vx:(Math.random()-0.5)*3, vy:Math.random()*3+2,
+    rotation:Math.random()*360, rotSpeed:(Math.random()-0.5)*6, opacity:1,
+  }));
+  let frame=0;
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    particles.forEach(p=>{
+      ctx.save(); ctx.globalAlpha=p.opacity;
+      ctx.translate(p.x,p.y); ctx.rotate(p.rotation*Math.PI/180);
+      ctx.fillStyle=p.color; ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*0.4);
+      ctx.restore();
+      p.x+=p.vx; p.y+=p.vy; p.rotation+=p.rotSpeed;
+      if(frame>120)p.opacity-=0.01;
+    });
+    frame++;
+    if(frame<300)requestAnimationFrame(draw); else canvas.style.display="none";
+  }
+  draw();
+}
+
+// ─── LOGOUT ───
+function doLogout(){
+  sfxLogout();
+  document.getElementById("dash").style.display = "none";
+  document.getElementById("logout-screen").style.display = "flex";
+  document.getElementById("logout-ascii").textContent = `
+
+   GAETANO // 19.06.2026 // AD MAIORA SEMPER
+  `;
+}
+</script>
+</body>
+</html>
